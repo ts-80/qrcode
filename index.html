@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de QR Code</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 20px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .qrcode-container {
+            text-align: center;
+            padding: 20px;
+            border: 2px dashed #e0e0e0;
+            border-radius: 10px;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #qrcode {
+            margin-bottom: 15px;
+        }
+
+        .qrcode-name {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 5px;
+            word-break: break-all;
+        }
+
+        .qrcode-link {
+            color: #667eea;
+            font-size: 12px;
+            word-break: break-all;
+            margin-bottom: 15px;
+        }
+
+        .download-btn {
+            background: #48bb78;
+            margin-top: 10px;
+            padding: 10px;
+            font-size: 14px;
+            width: auto;
+            display: inline-block;
+        }
+
+        .download-btn:hover {
+            background: #38a169;
+            box-shadow: 0 10px 20px rgba(72, 187, 120, 0.4);
+        }
+
+        .placeholder {
+            color: #999;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Gerador de QR Code</h1>
+        
+        <div class="form-group">
+            <label for="nome">Nome do QR Code:</label>
+            <input type="text" id="nome" placeholder="Ex: Meu site, Cardápio, Instagram..." autocomplete="off">
+        </div>
+
+        <div class="form-group">
+            <label for="link">Link:</label>
+            <input type="url" id="link" placeholder="https://exemplo.com" autocomplete="off">
+        </div>
+
+        <button onclick="gerarQRCode()">✨ Gerar QR Code</button>
+
+        <div class="qrcode-container" id="qrcodeContainer">
+            <div id="qrcode"></div>
+            <div class="qrcode-name" id="nomeExibido"></div>
+            <div class="qrcode-link" id="linkExibido"></div>
+            <button class="download-btn" id="downloadBtn" onclick="baixarQRCode()" style="display: none;">📥 Baixar QR Code</button>
+            <div class="placeholder" id="placeholder">Preencha os campos e clique em "Gerar QR Code"</div>
+        </div>
+    </div>
+
+    <!-- Biblioteca QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <script>
+        let qrcode = null;
+
+        function gerarQRCode() {
+            const nome = document.getElementById('nome').value.trim();
+            const link = document.getElementById('link').value.trim();
+            
+            // Validações
+            if (!nome) {
+                alert('Por favor, insira um nome para o QR Code');
+                return;
+            }
+            
+            if (!link) {
+                alert('Por favor, insira um link');
+                return;
+            }
+
+            // Adiciona https:// se não tiver protocolo
+            let linkFormatado = link;
+            if (!link.match(/^https?:\/\//i)) {
+                linkFormatado = 'https://' + link;
+            }
+
+            // Remove QR code anterior se existir
+            const qrcodeDiv = document.getElementById('qrcode');
+            qrcodeDiv.innerHTML = '';
+
+            try {
+                // Cria novo QR code
+                qrcode = new QRCode(qrcodeDiv, {
+                    text: linkFormatado,
+                    width: 200,
+                    height: 200,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+
+                // Atualiza informações exibidas
+                document.getElementById('nomeExibido').textContent = nome;
+                document.getElementById('linkExibido').textContent = linkFormatado;
+                
+                // Mostra botão de download
+                document.getElementById('downloadBtn').style.display = 'inline-block';
+                
+                // Esconde placeholder
+                document.getElementById('placeholder').style.display = 'none';
+                
+            } catch (error) {
+                alert('Erro ao gerar QR Code. Verifique o link e tente novamente.');
+                console.error(error);
+            }
+        }
+
+        function baixarQRCode() {
+            if (!qrcode) {
+                alert('Gere um QR Code primeiro!');
+                return;
+            }
+
+            const nome = document.getElementById('nome').value.trim() || 'qrcode';
+            
+            // Encontra a imagem do QR code
+            const qrcodeImg = document.querySelector('#qrcode img');
+            
+            if (qrcodeImg) {
+                // Cria link para download
+                const link = document.createElement('a');
+                link.download = `${nome.replace(/\s+/g, '_')}.png`;
+                link.href = qrcodeImg.src;
+                link.click();
+            } else {
+                alert('QR Code ainda não foi gerado completamente. Tente novamente.');
+            }
+        }
+
+        // Permite gerar QR code pressionando Enter
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                gerarQRCode();
+            }
+        });
+    </script>
+</body>
+</html>

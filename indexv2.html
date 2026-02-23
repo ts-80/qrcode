@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de QR Code com Encurtador</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-with-button {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-with-button input {
+            flex: 1;
+        }
+
+        .input-with-button button {
+            width: auto;
+            padding: 12px 20px;
+            margin-bottom: 0;
+            background: #48bb78;
+            white-space: nowrap;
+        }
+
+        .input-with-button button:hover {
+            background: #38a169;
+        }
+
+        .input-with-button button:disabled {
+            background: #a0a0a0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 20px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .link-info {
+            background: #f7f7f7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .link-info p {
+            margin: 5px 0;
+            word-break: break-all;
+        }
+
+        .link-info .original {
+            color: #666;
+        }
+
+        .link-info .encurtado {
+            color: #48bb78;
+            font-weight: 600;
+        }
+
+        .qrcode-container {
+            text-align: center;
+            padding: 20px;
+            border: 2px dashed #e0e0e0;
+            border-radius: 10px;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #qrcode {
+            margin-bottom: 15px;
+        }
+
+        .qrcode-name {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 5px;
+            word-break: break-all;
+        }
+
+        .qrcode-link {
+            color: #667eea;
+            font-size: 12px;
+            word-break: break-all;
+            margin-bottom: 15px;
+        }
+
+        .download-btn {
+            background: #48bb78;
+            margin-top: 10px;
+            padding: 10px 20px;
+            font-size: 14px;
+            width: auto;
+            display: inline-block;
+            border: none;
+        }
+
+        .download-btn:hover {
+            background: #38a169;
+            box-shadow: 0 10px 20px rgba(72, 187, 120, 0.4);
+        }
+
+        .placeholder {
+            color: #999;
+            font-style: italic;
+        }
+
+        .shorten-status {
+            font-size: 12px;
+            margin-top: 5px;
+            padding: 5px;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .shorten-status.success {
+            color: #48bb78;
+            background: #f0fff4;
+            display: block;
+        }
+
+        .shorten-status.error {
+            color: #e53e3e;
+            background: #fff5f5;
+            display: block;
+        }
+
+        .shorten-status.loading {
+            color: #667eea;
+            background: #ebf4ff;
+            display: block;
+        }
+
+        .shorten-options {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        .shorten-options label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: normal;
+            cursor: pointer;
+        }
+
+        .shorten-options input[type="checkbox"] {
+            width: auto;
+            margin-right: 5px;
+        }
+
+        .copy-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .copy-btn:hover {
+            background: #5a67d8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Gerador de QR Code</h1>
+        <div class="subtitle">Com encurtador de links integrado</div>
+        
+        <div class="form-group">
+            <label for="nome">Nome do QR Code:</label>
+            <input type="text" id="nome" placeholder="Ex: Meu site, Cardápio, Instagram..." autocomplete="off">
+        </div>
+
+        <div class="form-group">
+            <label for="link">Link:</label>
+            <div class="input-with-button">
+                <input type="url" id="link" placeholder="https://exemplo.com" autocomplete="off">
+                <button id="shortenBtn" onclick="encurtarLink()">🔗 Encurtar</button>
+            </div>
+            <div id="shortenStatus" class="shorten-status"></div>
+        </div>
+
+        <div class="shorten-options">
+            <label>
+                <input type="checkbox" id="usarEncurtado" checked> Usar link encurtado no QR Code
+            </label>
+        </div>
+
+        <div class="link-info" id="linkInfo" style="display: none;">
+            <p><strong>Link original:</strong> <span class="original" id="originalLink"></span></p>
+            <p><strong>Link encurtado:</strong> <span class="encurtado" id="shortLink"></span>
+                <button class="copy-btn" onclick="copiarLinkEncurtado()">📋 Copiar</button>
+            </p>
+        </div>
+
+        <button onclick="gerarQRCode()">✨ Gerar QR Code</button>
+
+        <div class="qrcode-container" id="qrcodeContainer">
+            <div id="qrcode"></div>
+            <div class="qrcode-name" id="nomeExibido"></div>
+            <div class="qrcode-link" id="linkExibido"></div>
+            <button class="download-btn" id="downloadBtn" onclick="baixarQRCode()" style="display: none;">📥 Baixar QR Code</button>
+            <div class="placeholder" id="placeholder">Preencha os campos e clique em "Gerar QR Code"</div>
+        </div>
+    </div>
+
+    <!-- Biblioteca QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <script>
+        let qrcode = null;
+        let linkOriginal = '';
+        let linkEncurtado = '';
+
+        // Múltiplas APIs para fallback
+        const encurtadores = [
+            {
+                nome: 'is.gd',
+                url: (link) => `https://is.gd/create.php?format=simple&url=${encodeURIComponent(link)}`
+            },
+            {
+                nome: 'vgd',
+                url: (link) => `https://v.gd/create.php?format=simple&url=${encodeURIComponent(link)}`
+            },
+            {
+                nome: 'tinyurl',
+                url: (link) => `https://tinyurl.com/api-create.php?url=${encodeURIComponent(link)}`
+            }
+        ];
+
+        async function encurtarLink() {
+            const link = document.getElementById('link').value.trim();
+            const shortenBtn = document.getElementById('shortenBtn');
+            const statusDiv = document.getElementById('shortenStatus');
+            
+            if (!link) {
+                alert('Por favor, insira um link primeiro');
+                return;
+            }
+
+            // Formata o link
+            let linkFormatado = link;
+            if (!link.match(/^https?:\/\//i)) {
+                linkFormatado = 'https://' + link;
+            }
+
+            // Desabilita o botão durante a requisição
+            shortenBtn.disabled = true;
+            shortenBtn.textContent = '⏳ Encurtando...';
+            statusDiv.className = 'shorten-status loading';
+            statusDiv.textContent = 'Tentando encurtar link...';
+
+            // Tenta cada encurtador até um funcionar
+            for (let encurtador of encurtadores) {
+                try {
+                    statusDiv.textContent = `Tentando ${encurtador.nome}...`;
+                    
+                    // Usa um proxy CORS para evitar problemas
+                    const proxyUrl = 'https://api.allorigins.win/raw?url=';
+                    const response = await fetch(proxyUrl + encodeURIComponent(encurtador.url(linkFormatado)));
+                    
+                    if (!response.ok) {
+                        throw new Error(`Erro ${response.status}`);
+                    }
+
+                    const shortUrl = await response.text();
+                    
+                    // Valida se a resposta é uma URL válida
+                    if (shortUrl && shortUrl.startsWith('http')) {
+                        linkOriginal = linkFormatado;
+                        linkEncurtado = shortUrl.trim();
+
+                        // Atualiza a interface
+                        document.getElementById('originalLink').textContent = linkOriginal;
+                        document.getElementById('shortLink').textContent = linkEncurtado;
+                        document.getElementById('linkInfo').style.display = 'block';
+
+                        statusDiv.className = 'shorten-status success';
+                        statusDiv.textContent = `✅ Link encurtado com ${encurtador.nome}!`;
+
+                        // Opcionalmente preenche o campo com o link encurtado
+                        if (document.getElementById('usarEncurtado').checked) {
+                            document.getElementById('link').value = linkEncurtado;
+                        }
+
+                        return; // Sai da função se deu certo
+                    }
+                } catch (error) {
+                    console.log(`Erro com ${encurtador.nome}:`, error);
+                    // Continua para o próximo encurtador
+                }
+            }
+
+            // Se todos falharem, mostra erro e oferece alternativa
+            statusDiv.className = 'shorten-status error';
+            statusDiv.innerHTML = '❌ Não foi possível encurtar o link.<br>' +
+                                '💡 Dica: Você pode usar um link encurtado manualmente do <a href="https://tinyurl.com" target="_blank">TinyURL</a>';
+
+            shortenBtn.disabled = false;
+            shortenBtn.textContent = '🔗 Encurtar';
+        }
+
+        function copiarLinkEncurtado() {
+            if (linkEncurtado) {
+                navigator.clipboard.writeText(linkEncurtado).then(() => {
+                    alert('Link copiado para a área de transferência!');
+                }).catch(() => {
+                    alert('Erro ao copiar. Selecione e copie manualmente.');
+                });
+            }
+        }
+
+        function gerarQRCode() {
+            const nome = document.getElementById('nome').value.trim();
+            let link = document.getElementById('link').value.trim();
+            
+            // Validações
+            if (!nome) {
+                alert('Por favor, insira um nome para o QR Code');
+                return;
+            }
+            
+            if (!link) {
+                alert('Por favor, insira um link');
+                return;
+            }
+
+            // Adiciona https:// se não tiver protocolo
+            let linkFormatado = link;
+            if (!link.match(/^https?:\/\//i)) {
+                linkFormatado = 'https://' + link;
+            }
+
+            // Decide qual link usar no QR Code
+            let linkParaQR = linkFormatado;
+            if (document.getElementById('usarEncurtado').checked && linkEncurtado) {
+                linkParaQR = linkEncurtado;
+            }
+
+            // Remove QR code anterior se existir
+            const qrcodeDiv = document.getElementById('qrcode');
+            qrcodeDiv.innerHTML = '';
+
+            try {
+                // Cria novo QR code
+                qrcode = new QRCode(qrcodeDiv, {
+                    text: linkParaQR,
+                    width: 200,
+                    height: 200,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+
+                // Atualiza informações exibidas
+                document.getElementById('nomeExibido').textContent = nome;
+                document.getElementById('linkExibido').textContent = linkParaQR;
+                
+                // Mostra botão de download
+                document.getElementById('downloadBtn').style.display = 'inline-block';
+                
+                // Esconde placeholder
+                document.getElementById('placeholder').style.display = 'none';
+                
+            } catch (error) {
+                alert('Erro ao gerar QR Code. Verifique o link e tente novamente.');
+                console.error(error);
+            }
+        }
+
+        function baixarQRCode() {
+            if (!qrcode) {
+                alert('Gere um QR Code primeiro!');
+                return;
+            }
+
+            const nome = document.getElementById('nome').value.trim() || 'qrcode';
+            
+            // Encontra a imagem do QR code
+            const qrcodeImg = document.querySelector('#qrcode img');
+            
+            if (qrcodeImg) {
+                // Cria link para download
+                const link = document.createElement('a');
+                link.download = `${nome.replace(/\s+/g, '_')}.png`;
+                link.href = qrcodeImg.src;
+                link.click();
+            } else {
+                alert('QR Code ainda não foi gerado completamente. Tente novamente.');
+            }
+        }
+
+        // Permite gerar QR code pressionando Enter
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                gerarQRCode();
+            }
+        });
+    </script>
+</body>
+</html>
